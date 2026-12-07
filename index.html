@@ -98,7 +98,10 @@ body.mobile #view #sound{display:flex;position:static;flex-wrap:wrap}body.mobile
 body.mobile #card{top:calc(110px + env(safe-area-inset-top));bottom:auto;width:calc(100% - 84px);left:10px;transform:none;opacity:0;pointer-events:none;transition:opacity .25s;max-height:calc(100dvh - 300px);overflow:auto;padding:12px 14px 14px;font-size:14px}
 body.mobile #card.show{transform:none;opacity:1;pointer-events:auto}body.mobile.menuOpen #card{opacity:0;pointer-events:none}
 body.mobile #card h2{font-size:24px}body.mobile #card .sub{font-size:13px;margin-bottom:6px}body.mobile #card .links a{font-size:13px;min-height:38px;padding:7px 12px}
-body.mobile #pAct{font-size:21px;padding:3px 12px 3px 4px}body.mobile #prompt .key{width:26px;height:26px;margin:5px;font-size:12px}
+body.mobile #prompt{display:none!important}
+body.mobile #card ul{display:none}body.mobile #card.open ul{display:block;margin:6px 0 2px}
+body.mobile #card .tag{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+body.mobile #card .links{margin-top:10px;gap:6px}body.mobile #card .more{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 13px Nunito,sans-serif;border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer}
 body.mobile #lap{top:auto;bottom:calc(180px + env(safe-area-inset-bottom));font-size:20px}
 body.mobile #toast{top:calc(8px + env(safe-area-inset-top));width:calc(100% - 20px);z-index:20}body.mobile #toast h3{font-size:24px}
 body.mobile #pac{place-items:start center;padding-top:calc(10px + env(safe-area-inset-top))}body.mobile #pacCanvas{width:min(456px,calc(100vw - 52px),calc((100dvh - 360px) * .905))}
@@ -214,7 +217,7 @@ const ZONES = [
   { id: 'gym', x: -45, z: -57, r: 4.5, col: 0x3FE0D0, tag: 'Personal project', title: 'Gesture Gym', sub: 'Unity WebGL · webcam games', items: ['A browser arcade of games you play with hand, eye and face gestures.', 'Runs on desktop and mobile, straight from the web.'], links: [{ t: 'Source on GitHub', h: GH + '/GestureGym' }] },
   { id: 'trophy', x: 0, z: -103, r: 4.5, col: 0xFFC15E, tag: 'Achievement · Mar 2023', title: 'Super Tech Award', sub: 'CPL 6.0 Hackathon, Sony India Software Centre', items: ['Led my team to win against 50+ competitors.', 'An innovative Metaverse solution.'], links: [] },
   { id: 'skills', x: -32, z: 20, r: 4.5, col: 0x7DFF9A, tag: 'Skills', title: 'What I work with', sub: 'Tall pillars, long experience', items: ['Unity 3D, C#, gameplay, AI, physics, animation, UI/UX', 'Unity XR, ARCore, ARKit, Meta Quest, hand tracking', 'URP, HDRP, NVIDIA Omniverse, Unreal Engine, JUCE', 'Arduino, sensors, Gemini APIs, Firebase, Git, C/C++'], links: [] },
-  { id: 'bowl', x: 60, z: 27, r: 4, col: 0xFF4FD8, tag: 'Mini game', title: 'Bowling', sub: 'Line up between the neon lines', items: ['Drive straight down the lane and hit the pins.', 'Knock all ten for a strike. The pins reset by themselves.'], links: [] },
+  { id: 'bowl', x: 60, z: 27, r: 4, col: 0xFF4FD8, tag: 'Mini game', title: 'Bowling', sub: 'Line up between the neon lines', items: ['Drive straight down the lane and hit the pins.', 'Knock all ten for a strike. The pins reset by themselves.'], links: [{ t: 'Reset pins (E)', act: 'pins' }] },
   { id: 'contact', x: -14, z: 42, r: 4.5, col: 0xFFC15E, tag: 'Contact', title: "Let's build something playable", sub: 'getconnect2ali@gmail.com', items: ['Open to Unity, XR and interactive-installation work.'], links: [{ t: 'View resume', act: 'resume' }, { t: 'Email me', h: 'mailto:getconnect2ali@gmail.com' }, { t: 'LinkedIn', h: LI }, { t: 'GitHub', h: GH }] }
 ];
 /* ===== Projects: add a YouTube id in yt (e.g. 'dQw4w9WgXcQ') or a video file path in video (e.g. 'videos/football.mp4') ===== */
@@ -254,7 +257,7 @@ const CATS = { leap: ['Leap Interactive', 0xFF5A6E], sony: ['Sony', 0x5C8DFF], w
 const KPOS = PROJECTS.map((p, i) => { const row = Math.floor(i / 4), inRow = Math.min(4, PROJECTS.length - row * 4); return [35 + ((i % 4) - (inRow - 1) / 2) * 10, 44 + row * 11]; });
 PROJECTS.forEach((p, i) => ZONES.push({ id: 'p-' + p.id, proj: true, pi: i, x: KPOS[i][0], z: KPOS[i][1] + 3.7, r: 2.4, col: CATS[p.cat][1], tag: p.org + (p.launched ? ' · Launched' : ''), title: p.name, sub: p.when + ' · ' + p.platforms.join(', '), items: [p.summary], links: [{ t: 'Open project (E)', act: 'proj:' + i }] }));
 ZONES.push({ id: 'plaza', x: 35, z: 36, r: 3.6, col: 0xC77DFF, tag: 'Projects', title: 'Projects plaza', sub: PROJECTS.length + ' products I have built and shipped', items: ['Drive onto any square in the plaza to open a product.', 'Or open them all as a list.'], links: [{ t: 'Open all projects (P)', act: 'all' }] });
-ZONES.push({ id: 'show', x: 12, z: 31.5, r: 3.6, col: 0xE6FF9A, tag: 'Unity showcase', title: 'My Unity work on the big screen', sub: 'Gameplay recordings and live event videos', items: ['Use ◀ ▶ to switch videos.', 'Press E to open the project and watch with sound.'], links: [{ t: 'Open project (E)', act: 'show' }] });
+ZONES.push({ id: 'show', x: 12, z: 31.5, r: 3.6, col: 0xE6FF9A, tag: 'Unity showcase', title: 'My Unity work on the big screen', sub: 'Gameplay recordings and live event videos', items: ['Switch videos with Prev and Next, or the arrow keys.', 'Open the project to watch with sound.'], links: [{ t: '‹ Prev', act: 'sprev' }, { t: 'Watch with sound (E)', act: 'show' }, { t: 'Next ›', act: 'snext' }] });
 ZONES.push({ id: 'race', x: -22, z: 60, r: 3.6, col: 0xFF8C42, tag: 'Mini game', title: 'Race circuit', sub: 'Set a lap time and dodge the mines', items: ['Cross the chequered line to start the timer.', 'Glowing mines explode when you hit them. Cones go flying.'], links: [] });
 const TOUR = ['start', 'show', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'trophy', 'ai', 'leap', 'bowl', 'plaza', 'contact', 'race', 'skills', 'sony', 'gym'];
 const ACH = { hello: ['Hello there', 'Started the engine.'], boom: ['Kaboom', 'Drove into a mine.'], lap: ['Racer', 'Finished a lap on the circuit.'], smash: ['Name smasher', 'Knocked over my name.'], strike: ["Let's go bowling", 'Got a strike.'], air: ['Airtime', 'Launched off the ramp.'], splash: ['Making waves', 'Drove into a pond.'], arcade: ['Arcade kid', 'Played Pac-Man.'], explorer: ['Explorer', 'Visited every stop on the island.'] };
@@ -960,10 +963,16 @@ function showZone(zn) {
   if (!zn) { card.classList.remove('show'); return; }
   const cpn = TOUR.indexOf(zn.id); document.getElementById('ctag').textContent = (cpn >= 0 ? 'Checkpoint ' + (cpn + 1) + ' · ' : '') + zn.tag; document.getElementById('ctitle').textContent = zn.title; document.getElementById('csub').textContent = zn.sub;
   document.getElementById('clist').innerHTML = zn.items.map(i => '<li>' + esc(i) + '</li>').join('');
-  document.getElementById('clinks').innerHTML = zn.links.map(l => l.soon ? '<a class="soon" aria-disabled="true">' + esc(l.t) + '</a>' : l.act ? '<a class="play" role="button" tabindex="0" data-act="' + esc(l.act) + '">' + esc(l.t) + '</a>' : '<a href="' + esc(l.h) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>').join('');
+  const lab = t2 => esc(MOBILE ? t2.replace(/\s*\((E|P)\)/, '') : t2);
+  document.getElementById('clinks').innerHTML = zn.links.map(l => l.soon ? '<a class="soon" aria-disabled="true">' + lab(l.t) + '</a>' : l.act ? '<a class="play" role="button" tabindex="0" data-act="' + esc(l.act) + '">' + lab(l.t) + '</a>' : '<a href="' + esc(l.h) + '" target="_blank" rel="noopener">' + lab(l.t) + '</a>').join('') +
+    (MOBILE && zn.items.length ? '<button class="more" data-act="more">Details</button>' : '');
+  card.classList.remove('open'); card.scrollTop = 0;
   card.classList.add('show');
 }
-card.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; if (a.dataset.act === 'resume') openResume(); else if (a.dataset.act === 'show') doAction(); else if (a.dataset.act === 'about') openAbout(); else if (a.dataset.act === 'all') openProjects(); else if (a.dataset.act === 'pac') pacOpen(); else if (a.dataset.act.startsWith('proj:')) openProject(+a.dataset.act.slice(5)); });
+card.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; const v = a.dataset.act;
+  if (v === 'more') { const o = card.classList.toggle('open'); a.textContent = o ? 'Less' : 'Details'; return; }
+  if (v === 'sprev') return setShow(showIdx - 1); if (v === 'snext') return setShow(showIdx + 1); if (v === 'pins') return resetPins();
+  if (a.dataset.act === 'resume') openResume(); else if (a.dataset.act === 'show') doAction(); else if (a.dataset.act === 'about') openAbout(); else if (a.dataset.act === 'all') openProjects(); else if (a.dataset.act === 'pac') pacOpen(); else if (a.dataset.act.startsWith('proj:')) openProject(+a.dataset.act.slice(5)); });
 const got = new Set(), toastQ = []; let toastBusy = false;
 function unlock(id) { if (got.has(id)) return; got.add(id); toastQ.push(id); nextToast(); }
 function nextToast() { if (toastBusy || !toastQ.length) return; toastBusy = true; const id = toastQ.shift(), [t, d] = ACH[id];
