@@ -278,16 +278,18 @@ const ACH = { hello: ['Hello there', 'Started the engine.'], boom: ['Kaboom', 'D
 /* ================= renderer + post ================= */
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-let QPR = Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.25 : 1.5); renderer.setPixelRatio(QPR);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const COARSE = matchMedia('(pointer:coarse)').matches;
+let QPR = Math.min(devicePixelRatio, COARSE ? 1 : 1.5); renderer.setPixelRatio(QPR);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = matchMedia('(pointer:coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
 const VOID = new THREE.Color(0x1B1426), DAY = new THREE.Color(0xE9A066);
 scene.background = VOID.clone(); scene.fog = new THREE.Fog(VOID.clone(), 80, 400);
 const camera = new THREE.PerspectiveCamera(36, 1, 1, 500);
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: QPR > 1.25 ? 2 : 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: COARSE ? 2 : QPR > 1.25 ? 2 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .45, .35, .9); composer.addPass(bloom);
+if (COARSE) { const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(Math.max(1, w >> 1), Math.max(1, h >> 1)); } /* half-res glow on phones */
 const finish = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(1, 1) } },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;varying vec2 vUv;
@@ -1232,7 +1234,7 @@ function envStep(dt, dk) {
   waterMat.uniforms.uShallow.value.copy(mixC('sh')); waterMat.uniforms.uDeep.value.copy(mixC('dp'));
   renderer.toneMappingExposure = 1.12 - n * .08; head.intensity = n * 55;
   if (rn > .7 && n > .5 && Math.random() < dt * .05) { ENV.flash = 1; sfx.thunder(); }
-  rainMesh.count = Math.floor(RAIN * rn); rainMesh.material.opacity = .5 * rn;
+  rainMesh.count = Math.floor(RAIN * rn * (COARSE ? .35 : 1)); rainMesh.material.opacity = .5 * rn;
   if (rainMesh.count) { const sl = (ENV.wind - 1) * .12 + .08; for (let i = 0; i < rainMesh.count; i++) { const r = rd[i]; r.y -= r.s * dt; if (r.y < 0) { r.y = 22 + Math.random() * 6; r.x = S.x + (Math.random() - .5) * 60; r.z = S.z + (Math.random() - .5) * 60; } o3.position.set(r.x + sl * r.y, r.y, r.z); o3.rotation.set(0, 0, -sl); o3.updateMatrix(); rainMesh.setMatrixAt(i, o3.matrix); } rainMesh.instanceMatrix.needsUpdate = true; }
   flies.material.opacity = n * (1 - rn) * .95;
   if (flies.material.opacity > .02) { for (let i = 0; i < FF; i++) { const q = fd[i]; if (Math.abs(q.x - S.x) > 28 || Math.abs(q.z - S.z) > 28) { q.x = S.x + (Math.random() - .5) * 50; q.z = S.z + (Math.random() - .5) * 50; } o3.position.set(q.x + Math.sin(t * .7 + q.s) * 1.5, q.y + Math.sin(t * 1.3 + q.s * 2) * .5, q.z + Math.cos(t * .6 + q.s) * 1.5); o3.rotation.set(0, 0, 0); o3.updateMatrix(); flies.setMatrixAt(i, o3.matrix); } flies.instanceMatrix.needsUpdate = true; }
@@ -1254,7 +1256,7 @@ const camPos = new THREE.Vector3(8, 9, 22), look = new THREE.Vector3(0, 1, 8), c
 let t = 0, frame = 0, tStart = -1;
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 let lastHit = 0;
-function bump(nx, nz, fx, fz) { S.vr *= .5; /* n points away from the obstacle: keep sliding, only lose the speed going into it */
+function bump(nx, nz, fx, fz) { S.vr *= .5; S.lastBump = t; /* n points away from the obstacle: keep sliding, only lose the speed going into it */
   const into = (fx * nx + fz * nz) * Math.sign(S.v || 1);
   if (into < -.75 && Math.abs(S.v) > 9) { if (t - lastHit > .3) { S.bobV += 3; sfx.hit(Math.min(1, Math.abs(S.v) / 20)); lastHit = t; } S.v *= -.25; }
   else if (into < 0) S.v *= 1 - Math.min(.6, -into * .5); }
@@ -1280,8 +1282,15 @@ function step(dt) {
     let cfx = look.x - camPos.x, cfz = look.z - camPos.z; const cl2 = Math.hypot(cfx, cfz) || 1; cfx /= cl2; cfz /= cl2;
     const dx2 = -cfz * JOY.x + cfx * -JOY.y, dz2 = cfx * JOY.x + cfz * -JOY.y;
     if (K.down) st = Math.max(-1, Math.min(1, -JOY.x * 1.5));
-    else { let diff = Math.atan2(-dx2, -dz2) - S.h; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); st = Math.max(-1, Math.min(1, diff * 1.6)); thr = Math.max(thr, jm * (Math.abs(diff) > 2.2 && S.v < 4 ? .45 : 1)); }
+    else { let diff = Math.atan2(-dx2, -dz2) - S.h; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); st = Math.max(-1, Math.min(1, diff * 1.6));
+      /* arcade assist: when slow, swing the car round on the spot so it never feels stuck */
+      if (!S.air) { const slow = Math.max(0, 1 - Math.abs(S.v) / 9); S.h += Math.sign(diff) * Math.min(Math.abs(diff), 3.6 * dt * slow * Math.max(.5, jm)); }
+      thr = Math.max(thr, jm * (Math.abs(diff) > 1.5 && S.v < 5 ? .3 : 1)); }
+    /* auto-escape: pushing into something with no progress backs the car out briefly */
+    if (!K.down) { if (thr > 0 && t - (S.lastBump || -9) < .12 && Math.abs(S.v) < 3) S.stuckT = (S.stuckT || 0) + dt; else S.stuckT = Math.max(0, (S.stuckT || 0) - dt * 2);
+      if (S.stuckT > .35) { S.escape = .5; S.stuckT = 0; } }
   }
+  if (S.escape > 0) { S.escape -= dt; thr = -1; if (!JOY.on) S.escape = 0; }
   const vmax = (inWater ? 13 : 26) * (boost ? 1.35 : 1), vPrev = S.v;
   let yaw = 0;
   if (!S.air) {
@@ -1305,7 +1314,7 @@ function step(dt) {
     if (o.r !== undefined) { const dx = S.x - o.x, dz = S.z - o.z, d = Math.hypot(dx, dz), m = o.r + 1.6; if (d < m && d > .001) { S.x = o.x + dx / d * m; S.z = o.z + dz / d * m; bump(dx / d, dz / d, fx, fz); } }
     else { const px2 = Math.max(o.x0, Math.min(S.x, o.x1)), pz = Math.max(o.z0, Math.min(S.z, o.z1)), dx = S.x - px2, dz = S.z - pz, d = Math.hypot(dx, dz); if (d < 1.6) { const n = d > .001 ? [dx / d, dz / d] : [0, 1]; S.x = px2 + n[0] * 1.6; S.z = pz + n[1] * 1.6; bump(n[0], n[1], fx, fz); } }
   }
-  const Rr = Math.hypot(S.x, S.z); if (Rr > ISLAND - 3) { S.x *= (ISLAND - 3) / Rr; S.z *= (ISLAND - 3) / Rr; const into = -(fx * S.x + fz * S.z) / Rr * Math.sign(S.v || 1); if (into < 0) S.v *= 1 - Math.min(.9, -into) * dt * 6; }
+  const Rr = Math.hypot(S.x, S.z); if (Rr > ISLAND - 3) { S.x *= (ISLAND - 3) / Rr; S.z *= (ISLAND - 3) / Rr; const into = -(fx * S.x + fz * S.z) / Rr * Math.sign(S.v || 1); if (into < 0) { S.v *= 1 - Math.min(.9, -into) * dt * 6; S.lastBump = t; } }
   const gh = groundH(S.x, S.z);
   if (!S.air) { if (gh >= S.y - .3) { S.vy = Math.min(20, Math.max(0, (gh - S.y) / dt)); S.y = gh; } else { S.air = true; if (S.vy > 4) { unlock('air'); sfx.jump(); } } }
   else { S.vy -= 32 * dt; S.y += S.vy * dt; if (S.y <= gh) { S.y = gh; S.bobV -= S.vy * .25; S.vy = 0; S.air = false; puff(dust, 10, 3, .4); sfx.hit(.6); } }
@@ -1396,7 +1405,7 @@ function step(dt) {
 let fpsT = 0, fpsN = 0, fpsChecks = 0;
 function adapt(dt) { /* lower the resolution if the frame rate stays low, raise it back if there is headroom */
   fpsT += dt; fpsN++; if (fpsT < 2) return; const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; if (++fpsChecks < 2) return;
-  let np = QPR; if (fps < 40 && QPR > .75) np = Math.max(.75, QPR - .25); else if (fps > 57 && QPR < Math.min(devicePixelRatio, 1.5)) np = Math.min(Math.min(devicePixelRatio, 1.5), QPR + .25);
+  const lo = COARSE ? .6 : .75, hi = Math.min(devicePixelRatio, COARSE ? 1.25 : 1.5); let np = QPR; if (fps < (COARSE ? 45 : 40) && QPR > lo) np = Math.max(lo, QPR - .2); else if (fps > 57 && QPR < hi) np = Math.min(hi, QPR + .2);
   if (fps < 30 && QPR <= .75) for (const m of leafMeshes) m.castShadow = false;
   if (np !== QPR) { QPR = np; renderer.setPixelRatio(QPR); composer.setPixelRatio(QPR); resize(); } }
 function tick() { const dt = Math.max(1 / 240, Math.min(.05, clock.getDelta())); adapt(dt); step(dt); composer.render(); if (started && frame % 4 === 0) drawMap(); frame++; requestAnimationFrame(tick); }
