@@ -496,7 +496,7 @@ function tree(x, z, s, pal) {
 function bush(x, z, s, pal) { for (let i = 0; i < 260 * s; i++) { const u = rnd(), th = rnd() * 6.28, rad = 1.1 * s * Math.cbrt(rnd()); leaves.push([x + Math.cos(th) * rad, .2 + u * 1.2 * s, z + Math.sin(th) * rad, .8, pal[(rnd() * pal.length) | 0], .5 + .5 * u, Math.cos(th), u - .2, Math.sin(th)]); } }
 for (let i = 0, n = 0; i < 400 && n < 46; i++) { const x = (rnd() * 2 - 1) * 128, z = (rnd() * 2 - 1) * 128; if (!free(x, z, 3) || treeSpots.some(t => Math.hypot(t[0] - x, t[1] - z) < 7)) continue; tree(x, z, .85 + rnd() * .5, rnd() < .2 ? PINK : PAL[(rnd() * 3) | 0]); n++; }
 for (const [x, z, p] of [[19, -9, 0], [34, -2, 1], [12, 18, 2], [33, 12, 1], [-16, -14, 1], [14, -16, 2]]) tree(x, z, 1.1, PAL[p]);
-tree(-6, 3.5, 1.35, PINK); tree(-9.5, 9, 1, PINK);
+tree(-21, 0, 1.35, PINK); tree(-25, 5, 1, PINK); /* kept clear of the name letters */
 for (let i = 0, n = 0; i < 300 && n < 40; i++) { const x = (rnd() * 2 - 1) * 128, z = (rnd() * 2 - 1) * 128; if (!free(x, z, 1.5)) continue; bush(x, z, .7 + rnd() * .6, PAL[(rnd() * 3) | 0]); obs.push({ x, z, r: .8 }); n++; }
 bush(10, 12, .8, PAL[0]); obs.push({ x: 10, z: 12, r: .8 });
 { const o = new THREE.Object3D(), c = new THREE.Color(), lm = windMat('leaf', 0xffffff);
