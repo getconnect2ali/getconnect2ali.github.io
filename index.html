@@ -182,7 +182,7 @@ body.mobile #pac{place-items:start center;padding-top:calc(10px + env(safe-area-
 #proj .pnav button{border:0;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font:700 15px Nunito,sans-serif;min-height:40px;min-width:40px;padding:0 14px;cursor:pointer}
 #proj .pnav span{margin-left:auto;opacity:.7;font-size:14px}
 #proj .pd{display:flex;flex-wrap:wrap;gap:22px}
-#proj .mcol{flex:999 1 480px;min-width:0}#proj .media{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}#proj .media video{object-fit:contain;background:#000}
+#proj .mcol{flex:999 1 480px;min-width:0}#proj .media{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}#proj .media.tall{aspect-ratio:9/16;height:min(72vh,640px);width:auto;max-width:100%;margin:0 auto}#proj .media video{object-fit:contain;background:#000}
 #proj .vtabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#proj .vtabs button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:700 13px Nunito,sans-serif;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}#proj .vtabs button.on{background:var(--lime);color:#24163B;border-color:var(--lime)}
 #proj .media iframe,#proj .media video{width:100%;height:100%;border:0;display:block}
 #proj .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
@@ -249,6 +249,15 @@ const PROJECTS = [
     summary: 'Many vending machines that dispense gifts and products, customised for each client.', body: ['A Unity front-end runs the experience; Arduino drives the dispensing hardware over serial.', 'Each machine is customised to the client’s products and branding.'], tech: ['Unity', 'C#', 'Arduino', 'Hardware integration'] },
   { id: 'quiz', name: 'Quiz games', org: 'Leap Interactive', cat: 'leap', when: '2025 – now', platforms: ['Live events', 'Windows'], model: 'quiz', yt: '', video: '',
     summary: 'Many quiz games for events, each customised for the client.', body: ['Built in Unity for live events and exhibitions.'], tech: ['Unity', 'C#', 'UI'] },
+  { id: 'maze', name: 'Penguin Maze Escape', org: 'Leap Interactive', cat: 'leap', when: 'Dec 2026', platforms: ['Live events', 'Touch screen', 'Windows'], model: 'maze',
+    videos: [{ src: 'videos/penguin-maze-escape.mp4', poster: 'videos/penguin-maze-escape.jpg', label: 'Gameplay recording', tall: true }],
+    summary: 'Guide a penguin through an icy maze, grab the fish and reach the exit before the clock runs out.', body: ['Made for IBN Battuta Mall at Dubai Shopping Festival, on a portrait touch-screen kiosk.', 'Players enter their name on an on-screen keyboard and steer with a touch D-pad.', 'Collect all 8 fish against a timer; score, star rating, rank and a live leaderboard at the end.'], tech: ['Unity', 'C#', 'Touch input', 'Leaderboard'] },
+  { id: 'ski', name: 'Ski Ride', org: 'Leap Interactive', cat: 'leap', when: 'Dec 2026', platforms: ['Live events', 'Touch screen', 'Windows'], model: 'ski',
+    videos: [{ src: 'videos/ski-ride.mp4', poster: 'videos/ski-ride.jpg', label: 'Gameplay recording', tall: true }],
+    summary: 'Sledge down a snowy slope, collect wood and stars, dodge the ice and build combos in 60 seconds.', body: ['Made for IBN Battuta Mall at Dubai Shopping Festival, on a portrait touch screen.', 'Swipe left and right to steer; an Arduino controller version is also built in.', 'Combo multiplier, score pop-ups, snow trails and a ranked results screen.'], tech: ['Unity', 'C#', 'Swipe input', 'Snow shader', 'Arduino'] },
+  { id: 'match', name: 'Winter Match', org: 'Leap Interactive', cat: 'leap', when: 'Dec 2026', platforms: ['Live events', 'Touch screen', 'Windows'], model: 'match',
+    videos: [{ src: 'videos/winter-match.mp4', poster: 'videos/winter-match.jpg', label: 'Gameplay recording', tall: true }],
+    summary: 'A festive memory game: flip the cards and match Santa, reindeer, elves and penguins against the clock.', body: ['Made for IBN Battuta Mall, plus a Circle Mall (Dubai Retail) edition built from its own scene.', 'On-screen keyboard name entry, timer, points and a leaderboard.', 'Snowfall, music and a fresh UI built from the client’s design.'], tech: ['Unity', 'C#', 'Touch input', 'Leaderboard'] },
   { id: 'ai', name: 'AI Image Generation App', org: 'Leap Interactive', cat: 'leap', when: '2025 – now', platforms: ['PC', 'Android', 'iOS'], model: 'ai', yt: '', video: '',
     summary: 'An end-to-end Unity app that generates images with Gemini Nano Banana.', body: ['Built for exhibitions, from requirements to deployment.', 'Integrates the Gemini API and other external APIs.'], tech: ['Unity', 'C#', 'Gemini Nano Banana', 'REST APIs'] },
   { id: 'srdviewer', name: 'SRD Model Viewer', org: 'Sony India Software Centre', cat: 'sony', when: 'From Feb 2023', platforms: ['Spatial Reality Display', 'Windows'], model: 'srdviewer', launched: true, yt: '', video: '', link: { t: 'View on Sony XR App Select', h: 'https://appselect.xr.sony.net/en/spatial-reality-display/app/spatial-reality-display-player-c2a5c82e/' },
@@ -267,7 +276,7 @@ const PROJECTS = [
     summary: 'A browser arcade of games you play with hand, eye and face gestures.', body: ['Runs on desktop and mobile, straight from the web.', 'Built in Unity WebGL.'], tech: ['Unity WebGL', 'Computer vision'] }
 ];
 const CATS = { leap: ['Leap Interactive', 0xFF5A6E], sony: ['Sony', 0x5C8DFF], webros: ['We Bros Media', 0xFFC15E], personal: ['Personal', 0x3FE0D0] };
-const KPOS = PROJECTS.map((p, i) => { const row = Math.floor(i / 4), inRow = Math.min(4, PROJECTS.length - row * 4); return [35 + ((i % 4) - (inRow - 1) / 2) * 10, 44 + row * 11]; });
+const KPOS = PROJECTS.map((p, i) => { const PR = 5, row = Math.floor(i / PR), inRow = Math.min(PR, PROJECTS.length - row * PR); return [35 + ((i % PR) - (inRow - 1) / 2) * 9.5, 46 + row * 10]; });
 PROJECTS.forEach((p, i) => ZONES.push({ id: 'p-' + p.id, proj: true, pi: i, x: KPOS[i][0], z: KPOS[i][1] + 3.7, r: 2.4, col: CATS[p.cat][1], tag: p.org + (p.launched ? ' · Launched' : ''), title: p.name, sub: p.when + ' · ' + p.platforms.join(', '), items: [p.summary], links: [{ t: 'Open project (E)', act: 'proj:' + i }].concat(p.link ? [{ t: p.link.t, h: p.link.h }] : []) }));
 ZONES.push({ id: 'plaza', x: 35, z: 36, r: 3.6, col: 0xC77DFF, tag: 'Projects', title: 'Projects plaza', sub: PROJECTS.length + ' products I have built and shipped', items: ['Drive onto any square in the plaza to open a product.', 'Or open them all as a list.'], links: [{ t: 'Open all projects (P)', act: 'all' }] });
 ZONES.push({ id: 'show', x: 12, z: 31.5, r: 3.6, col: 0xE6FF9A, tag: 'Unity showcase', title: 'My Unity work on the big screen', sub: 'Gameplay recordings and live event videos', items: ['Switch videos with Prev and Next, or the arrow keys.', 'Open the project to watch with sound.'], links: [{ t: '‹ Prev', act: 'sprev' }, { t: 'Watch with sound (E)', act: 'show' }, { t: 'Next ›', act: 'snext' }] });
@@ -838,6 +847,21 @@ const MODELS = {
   bags(m) { const cols = [0xFF8FD1, 0x3FE0D0, 0xFFD23F], bs = [];
     cols.forEach((c, i) => { const b = new THREE.Group(); b.position.set(-.9 + i * .9, 0, (i % 2) * .3); m.add(b); add(new THREE.BoxGeometry(.75, 1, .4), M(c), 0, .5, 0, b); add(new THREE.TorusGeometry(.2, .04, 6, 16, Math.PI), M(0x3A2268), 0, 1, 0, b); bs.push(b); });
     m.userData.anim = t => bs.forEach((b, i) => { b.position.y = Math.abs(Math.sin(t * 2.5 + i)) * .3; }); },
+  maze(m) { add(new THREE.BoxGeometry(3, .18, 3), M(0xEAF6F7), 0, .09, 0, m); const wm = M(0x2E8C86);
+    for (const [x, z, w, d] of [[0, -1.45, 3, .14], [0, 1.45, 3, .14], [-1.45, 0, .14, 3], [1.45, .5, .14, 2], [-.5, -.6, 1.8, .14], [.5, .4, .14, 1.6], [-.8, .7, .14, 1.3], [.9, -.9, .14, .9]]) add(new THREE.BoxGeometry(w, .5, d), wm, x, .4, z, m);
+    const pg = new THREE.Group(); m.add(pg); add(new THREE.SphereGeometry(.32, 14, 10), M(0x1B1B2A, { flatShading: false }), 0, .5, 0, pg).scale.set(1, 1.25, .9); add(new THREE.SphereGeometry(.22, 12, 8), whiteM, 0, .46, .14, pg).scale.set(1, 1.3, .6); add(new THREE.ConeGeometry(.08, .18, 8), M(0xFF9A3C), 0, .66, .32, pg).rotation.x = Math.PI / 2;
+    const fish = add(new THREE.ConeGeometry(.12, .4, 6), M(0xFF8C42), .9, .5, .9, m); fish.rotation.z = Math.PI / 2;
+    m.userData.anim = t => { const a = (t * .5) % 1; pg.position.set(-.9 + a * 1.8, Math.abs(Math.sin(t * 8)) * .08, -1 + Math.sin(t) * .1); pg.rotation.y = Math.PI / 2; fish.position.y = .5 + Math.sin(t * 3) * .12; fish.rotation.y = t * 2; }; },
+  ski(m) { const slope = add(new THREE.BoxGeometry(2.6, .2, 3.4), whiteM, 0, .5, 0, m); slope.rotation.x = .3;
+    for (const [x, z, s2] of [[-.9, -1.1, .5], [.8, -1.3, .4], [1, .2, .3]]) add(new THREE.ConeGeometry(.22 * s2 * 2, .9 * s2 * 2, 5), M(0xDDEBFF), x, .9 + -z * .3 + .25, z, m);
+    const sl = new THREE.Group(); m.add(sl); const wd = M(0x8B5A2B);
+    for (const x of [-.28, .28]) add(new THREE.BoxGeometry(.08, .08, 1.3), wd, x, 0, 0, sl); for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(.7, .06, .12), wd, 0, .1, -.5 + i * .25, sl);
+    m.userData.anim = t => { const z2 = ((t * .6) % 1) * 2.4 - 1.2; sl.position.set(Math.sin(t * 2.2) * .7, .72 - z2 * .3, z2); sl.rotation.x = .3; sl.rotation.y = Math.cos(t * 2.2) * .35; }; },
+  match(m) { const cards = []; const cols = [0xD94B4B, 0x8B5A2B, 0x2E9E5B, 0x1B1B2A];
+    for (let i = 0; i < 6; i++) { const c = new THREE.Group(); c.position.set(((i % 3) - 1) * .95, 1.2 + Math.floor(i / 3) * 1.2, 0); m.add(c);
+      add(new RoundedBoxGeometry(.8, 1.05, .08, 2, .06), M(0x2F7FD6, { flatShading: false }), 0, 0, -.03, c); add(new THREE.BoxGeometry(.7, .95, .02), M(cols[i % 4]), 0, 0, .03, c).rotation.y = Math.PI; cards.push(c); }
+    add(new THREE.BoxGeometry(3.2, .12, .5), M(0xEAF6F7), 0, .55, 0, m);
+    m.userData.anim = t => cards.forEach((c, i) => { const ph = (t * .7 + i * .37) % 3; c.rotation.y = ph < 1 ? 0 : ph < 1.4 ? (ph - 1) / .4 * Math.PI : ph < 2.4 ? Math.PI : ph < 2.8 ? Math.PI - (ph - 2.4) / .4 * Math.PI : 0; }); },
   hand(m) { const g2 = new THREE.Group(); g2.position.y = .3; m.add(g2); add(new RoundedBoxGeometry(1.5, 1.6, .6, 3, .25), glove, 0, .8, 0, g2);
     [[-.54, 2, .9], [-.18, 2.15, 1.1], [.18, 2.15, 1.1], [.54, 2, .9]].forEach(([x, y, l]) => add(new RoundedBoxGeometry(.33, l, .4, 3, .15), glove, x, y - .2, 0, g2)); add(new RoundedBoxGeometry(.36, .9, .4, 3, .15), glove, -.92, 1, 0, g2).rotation.z = .8;
     m.userData.anim = t => { g2.rotation.z = Math.sin(t * 3) * .25; }; }
@@ -1137,7 +1161,7 @@ function renderDetail(i, vi = 0) {
   const p = PROJECTS[i]; projIdx = i; showVid.pause();
   const vtabs = p.videos && p.videos.length > 1 ? '<div class="vtabs">' + p.videos.map((x, j) => '<button data-vid="' + j + '" class="' + (j === vi ? 'on' : '') + '">' + esc(x.label) + '</button>').join('') + '</div>' : '';
   projBody.innerHTML = '<div class="pnav"><button data-nav="list">← All projects</button><span>' + (i + 1) + ' / ' + PROJECTS.length + '</span><button data-nav="prev" aria-label="Previous project">‹</button><button data-nav="next" aria-label="Next project">›</button></div>' +
-    '<div class="pd"><div class="mcol"><div class="media">' + media(p, vi) + '</div>' + vtabs + '</div><div class="info"><span class="tag" style="background:' + hex(CATS[p.cat][1]) + '">' + esc(p.org) + '</span>' + (p.launched ? ' <span class="tag lt">Launched</span>' : '') +
+    '<div class="pd"><div class="mcol"><div class="media' + (p.videos && p.videos[vi] && p.videos[vi].tall ? ' tall' : '') + '">' + media(p, vi) + '</div>' + vtabs + '</div><div class="info"><span class="tag" style="background:' + hex(CATS[p.cat][1]) + '">' + esc(p.org) + '</span>' + (p.launched ? ' <span class="tag lt">Launched</span>' : '') +
     '<h2 class="am">' + esc(p.name) + '</h2><p class="when">' + esc(p.when) + ' · ' + esc(p.platforms.join(', ')) + '</p><p class="sum">' + esc(p.summary) + '</p><ul>' + p.body.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' +
     '<div class="chips">' + p.tech.map(x => '<span class="chip on">' + esc(x) + '</span>').join('') + '</div><div class="acts"><button data-nav="world">Show on the island</button>' + (p.play === 'pac' ? '<button data-nav="pac" class="hi">Play Pac-Man</button>' : '') + (p.link ? '<a href="' + esc(p.link.h) + '" target="_blank" rel="noopener">' + esc(p.link.t) + '</a>' : '') + '</div></div></div>';
 }
